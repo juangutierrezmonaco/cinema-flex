@@ -18,6 +18,7 @@ Cinema Flex is a 2022 course project (React course): a responsive cinema ticket 
 - **Vercel deploys every merge to `master`** and builds a preview of every PR ([ADR 0001](docs/adr/0001-work-through-prs-and-vercel-deploys-every-merge.md)). There is no `deploy.sh`, version or tag. Anything a PR needs outside the repo (a Vercel variable, a Firebase setting) is done before its merge, and the PR says so.
 - `scripts/check.sh` runs the checks locally, one line each.
 - Language: code, comments, commits and `docs/` in English; the README, issues and PR bodies in Spanish.
+- Commits and PRs go out under the owner's name only: no `Co-Authored-By` trailer and no generated-by line. He wrote the project; the revival only brings it back.
 
 ## Rules that win here
 
