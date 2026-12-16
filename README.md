@@ -32,7 +32,7 @@ En este video se recorre un poco la página:
 
 ## Correrlo en la compu
 
-- Node 24 (la versión de `.nvmrc`) y npm.
+- Node 24 (la versión de `.nvmrc` y de `engines` en `package.json`, que es la que usa Vercel) y npm.
 - `npm ci --legacy-peer-deps` instala las dependencias. Algunas librerías de 2022 piden versiones viejas de React; la opción se va cuando se actualicen (#2).
 - Un archivo `.env`, que no se versiona, con las variables de Firebase (`VITE_FS_API_KEY`, `VITE_FS_AUTH_DOMAIN`, `VITE_FS_PROJECT_ID`, `VITE_FS_STORAGE_BUCKET`, `VITE_FS_MESSAGING_SENDER_ID`, `VITE_FS_APP_ID`) y la de TMDB (`VITE_TMDB_API_KEY`). Los valores están en las variables del proyecto en Vercel.
 - `npm run dev` levanta el sitio. Si cambiás un `.scss`, `npm run sass` vuelve a armar `src/App.min.css`.
