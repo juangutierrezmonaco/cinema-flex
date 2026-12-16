@@ -1,0 +1,11 @@
+// Markdown style, the same locally (scripts/check.sh) and in CI (the markdown-lint step).
+{
+  "config": {
+    // Prose is written one paragraph per line.
+    "MD013": false,
+    // Tables keep the |---| delimiter rows of the flow's docs, without aligned pipes.
+    "MD060": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", "dist/**", ".cache/**", ".claude/**"]
+}
