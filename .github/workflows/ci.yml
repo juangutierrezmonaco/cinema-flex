@@ -36,12 +36,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # From the lock: what CI builds is what Vercel builds. The 2022 dependencies need
-      # --legacy-peer-deps until #2. The app's steps wait for install, so a failed install is
+      # From the lock: what CI builds is what Vercel builds (.npmrc accepts the old peer ranges of
+      # the 2022 dependencies until #2). The app's steps wait for install, so a failed install is
       # reported once and not as every check.
       - name: install
         id: install
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run -s build

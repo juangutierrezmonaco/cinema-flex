@@ -17,7 +17,7 @@ set -euo pipefail
 # What reaches users only with a release (code, assets, its config and dependencies, the database),
 # as an extended regex over the PR's file paths. A PR that touches none of them goes to Done on merge.
 # Vercel deploys every merge to master, so these reach users on merge.
-APP_PATHS='^(src|public|api)/|^(index\.html|package(-lock)?\.json|vite\.config\.js|tailwind\.config\.cjs|postcss\.config\.cjs|vercel\.json|firestore\.rules|firebase\.json|\.nvmrc)$'
+APP_PATHS='^(src|public|api)/|^(index\.html|package(-lock)?\.json|vite\.config\.js|tailwind\.config\.cjs|postcss\.config\.cjs|vercel\.json|firestore\.rules|firebase\.json|\.nvmrc|\.npmrc)$'
 # The workflow that runs on master after the merge, and is waited for.
 CI_WORKFLOW=ci
 # A workflow that publishes something on merge (docs, a wiki, staging), waited for before Done; or empty.
