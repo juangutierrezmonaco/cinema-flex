@@ -1,0 +1,86 @@
+# Every check on each ready PR and on master, as steps of one job: each job bills at least a whole
+# minute (free here, the repo is public, but it keeps runs short). Every step runs even when an
+# earlier one fails, and fails with its own name. The job name (`ci`) is the required check of
+# master's ruleset: renaming it means updating the ruleset in the same PR.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    # A draft PR runs nothing: the checks run once ship-pr.sh --merge marks it ready. A draft
+    # cannot be merged, so its skipped checks never let anything through.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # fetch-depth 0: gitleaks and docs-check read the commits between BASE_SHA and HEAD_SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # From the lock: what CI builds is what Vercel builds (.npmrc accepts the old peer ranges of
+      # the 2022 dependencies until #2). The app's steps wait for install, so a failed install is
+      # reported once and not as every check.
+      - name: install
+        id: install
+        run: npm ci --no-audit --no-fund
+      - name: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run -s build
+
+      - name: scripts
+        if: ${{ !cancelled() }}
+        run: node --test 'scripts/*.test.mjs'
+      - name: shellcheck
+        if: ${{ !cancelled() }}
+        run: scripts/shellcheck.sh scripts/*.sh
+      # The new commits, with secrets redacted in the output (scripts/gitleaks.sh pins the binary
+      # and checks its checksum). On master, the pushed commits.
+      - name: gitleaks
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/gitleaks.sh git --redact --no-banner --log-opts="${BASE_SHA:-HEAD~1}..${HEAD_SHA:-HEAD}"
+      # Every third-party Action pinned to a commit SHA. Also run by the scripts step; this one
+      # names it when it fails.
+      - name: actions-pinned
+        if: ${{ !cancelled() }}
+        run: node --test scripts/actions-pinned.test.mjs
+
+      # A PR that changes the rules, the app state, the Vercel functions or the workflows changes
+      # docs/ too (or carries the no-docs label, with the reason in its description).
+      - name: docs-check
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/docs-check.mjs
+      - name: markdown-lint
+        if: ${{ !cancelled() }}
+        uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
+      - name: internal-links
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --exclude 'issues/([0-9]+|n)$' 'docs/**/*.md' 'README.md'
+          fail: true

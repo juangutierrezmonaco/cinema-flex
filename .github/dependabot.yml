@@ -1,0 +1,17 @@
+# Weekly version updates for the GitHub Actions the workflows pin to a SHA. Security fixes for the
+# npm dependencies do not need this file: they come from Dependabot alerts and security updates,
+# turned on in the repository.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A new version waits 7 days, so a malicious release pulled within days never arrives.
+    cooldown:
+      default-days: 7
+    # One PR a week with every Action: one CI run, not one per Action.
+    groups:
+      actions:
+        patterns: ['*']
+    labels: [refactor, 'prioridad: baja']
