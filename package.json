@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "sass": "sass ./src/sass/main.scss ./src/App.min.css -w --no-source-map -s compressed",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-cinema-flex \"node --test --test-concurrency=1 test/rules/\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cinema-flex \"node --test --test-concurrency=1 'test/rules/*.test.mjs'\"",
     "seed": "node scripts/seed-firestore.mjs"
   },
   "dependencies": {
