@@ -57,19 +57,21 @@ const formatCVC = (value, allValues = {}) => {
 }
 
 const createData = ( ) => {
+    // A date that has not passed, so it is always one of the year options.
+    const futureYear = String(new Date().getFullYear() + 2);
     const cards = [
         {
             number: '5555 4444 3333 1111',
             name: 'Kacey Frami',
             expiry: '01',
-            expiryyear: '2024',
+            expiryyear: futureYear,
             cvc: '282'
         },
         {
             number: "5555 4444 3333 1111",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
 
@@ -77,49 +79,49 @@ const createData = ( ) => {
             number: "4111 1111 1111 1111",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "3700 000000 00002",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "3600 666633 3344",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "6011 6011 6011 6611",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "5066 9911 1111 1118",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "6250 9460 0000 0016",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         },
         {
             number: "6062 8288 8866 6688",
             name: "John Smith",
             expiry: "10",
-            expiryyear: "2025",
+            expiryyear: futureYear,
             cvc: "737"
         }
     ]
@@ -130,4 +132,9 @@ const createData = ( ) => {
     return cards[randomNumber];
 }
 
-export { formatCreditCardNumber, formatName, formatCVC, createData };
+// A number that passes the card checksum (Luhn) and belongs to a known card brand. The card
+// drawing's own callback skips the last keystroke when the number is already spaced like the
+// drawing, so the form checks it here.
+const isValidCardNumber = (value) => Payment.fns.validateCardNumber(value);
+
+export { formatCreditCardNumber, formatName, formatCVC, createData, isValidCardNumber };

@@ -64,6 +64,7 @@ The rules run in the Firestore emulator with `@firebase/rules-unit-testing`, as 
 
 - The seat picker numbers the right block as `j + middleColumns + rightColumns + 1`, which only matches `leftColumns + middleColumns + j + 1` because every room is symmetric. The seed builds the seat list with the general formula, and the picker gets the same fix, so they cannot drift.
 - A visitor who scripts many purchases can still fill a room; the weekly cartelera of #5 clears it.
+- Testing a purchase in the preview showed a regression from #2: `react-credit-cards-2` skips its validity callback when the typed number is already spaced like its drawing, so every card read as invalid. The form now checks the number itself with `payment` (Luhn and card brand), now a direct dependency, and the autocomplete uses future expiry years.
 
 ## Open questions
 
