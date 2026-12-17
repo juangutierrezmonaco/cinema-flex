@@ -35,7 +35,7 @@ The old site is already broken, so these steps go before the merge, in this orde
 
 ## Tests
 
-The rules run in the Firestore emulator with `@firebase/rules-unit-testing`, as a step of `ci` (with Java 21). They cover a valid purchase and each abuse: an edited price, 0, −1 or 11 tickets, a repeated, occupied or nonexistent seat, a past screening, a screening update without its order or that frees seats, reading or creating another visitor's order, editing or deleting an order, writing rooms, and any write without a session. The seed script runs against the emulator in the same step.
+The rules run in the Firestore emulator with `@firebase/rules-unit-testing`, as a step of `ci` (with Java 25). They cover a valid purchase and each abuse: an edited price, 0, −1 or 11 tickets, a repeated, occupied or nonexistent seat, a past screening, a screening update without its order or that frees seats, reading or creating another visitor's order, editing or deleting an order, writing rooms, and any write without a session. The seed script runs against the emulator in the same step.
 
 ## Decisions taken
 

@@ -36,7 +36,7 @@ En este video se recorre un poco la página:
 - `npm ci` instala las dependencias.
 - Un archivo `.env`, que no se versiona, con las variables de Firebase (`VITE_FS_API_KEY`, `VITE_FS_AUTH_DOMAIN`, `VITE_FS_PROJECT_ID`, `VITE_FS_STORAGE_BUCKET`, `VITE_FS_MESSAGING_SENDER_ID`, `VITE_FS_APP_ID`) y la de TMDB (`VITE_TMDB_API_KEY`). Los valores están en las variables del proyecto en Vercel.
 - `npm run dev` levanta el sitio. Si cambiás un `.scss`, `npm run sass` vuelve a armar `src/App.min.css`.
-- `scripts/check.sh` corre los mismos chequeos que el CI, entre ellos los tests de las reglas de Firestore en el emulador (`npm run test:rules`, necesita Java 21).
+- `scripts/check.sh` corre los mismos chequeos que el CI, entre ellos los tests de las reglas de Firestore en el emulador (`npm run test:rules`, necesita Java 25).
 
 ## Cómo se trabaja
 

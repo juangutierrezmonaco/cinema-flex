@@ -4,7 +4,7 @@
 #
 #   scripts/check.sh          the checks below
 #
-# The rules tests run in the Firestore emulator, which needs Java 21.
+# The rules tests run in the Firestore emulator, which needs Java 25.
 set -uo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
