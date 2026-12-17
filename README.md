@@ -8,11 +8,11 @@ Página de venta de entradas de cine responsive realizada para el curso de "Reac
 - Framework CSS: Tailwind CSS (También se integró la librería DaisyUI).
 - React JS
   - Hooks utilizados: useState, useEffect, useContext y useRef.
-  - Librerías complementarias: react-credit-cards, react-barcode y react-qr-code.
+  - Librerías complementarias: react-credit-cards-2, react-barcode y react-qr-code.
 - Vite JS.
 - Vercel.
 - Firebase.
-- Librerías complementarias: UUID/SweetAlert2.
+- Librerías complementarias: SweetAlert2.
 
 ## Deploy
 
@@ -33,7 +33,7 @@ En este video se recorre un poco la página:
 ## Correrlo en la compu
 
 - Node 24 (la versión de `.nvmrc` y de `engines` en `package.json`, que es la que usa Vercel) y npm.
-- `npm ci` instala las dependencias. Algunas librerías de 2022 piden versiones viejas de React: `.npmrc` las acepta igual, hasta que se actualicen (#2).
+- `npm ci` instala las dependencias.
 - Un archivo `.env`, que no se versiona, con las variables de Firebase (`VITE_FS_API_KEY`, `VITE_FS_AUTH_DOMAIN`, `VITE_FS_PROJECT_ID`, `VITE_FS_STORAGE_BUCKET`, `VITE_FS_MESSAGING_SENDER_ID`, `VITE_FS_APP_ID`) y la de TMDB (`VITE_TMDB_API_KEY`). Los valores están en las variables del proyecto en Vercel.
 - `npm run dev` levanta el sitio. Si cambiás un `.scss`, `npm run sass` vuelve a armar `src/App.min.css`.
 - `scripts/check.sh` corre los mismos chequeos que el CI.

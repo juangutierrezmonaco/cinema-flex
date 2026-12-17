@@ -31,7 +31,7 @@ How work is organized in this repo: issues, labels, branches and PRs, the checks
 
 | Required check | Workflow | Steps |
 |---|---|---|
-| `ci` | `ci` | `install`, `build`, `scripts`, `shellcheck`, `gitleaks`, `actions-pinned`, `docs-check`, `markdown-lint`, `internal-links` |
+| `ci` | `ci` | `install`, `build`, `dependency-audit`, `scripts`, `shellcheck`, `gitleaks`, `actions-pinned`, `docs-check`, `markdown-lint`, `internal-links` |
 
 A new check is a new step in the job; renaming the job updates the ruleset in the same PR. Locally, `scripts/check.sh` runs them, one line each.
 
@@ -39,7 +39,7 @@ A new check is a new step in the job; renaming the job updates the ruleset in th
 
 - `gitleaks` scans the new commits for secrets, and GitHub's secret scanning with push protection stops a push that carries a known key.
 - There is no automated personal-data check (decided in #1): names and emails stay out of tracked files and commit messages by review.
-- Dependabot alerts are on, and `.github/dependabot.yml` moves the pinned Actions once a week. Its security-update PRs are paused until #2 updates the 2022 dependencies all at once; #2 turns them back on.
+- `dependency-audit` fails on any known vulnerability in the dependencies (`npm audit`). Dependabot alerts and security updates are on, and `.github/dependabot.yml` moves the pinned Actions once a week.
 - Every third-party Action is pinned to a commit SHA (`scripts/actions-pinned.test.mjs`).
 
 ## Deploy

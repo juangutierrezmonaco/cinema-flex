@@ -28,6 +28,7 @@ export changed
 # --- Per project: the stack's checks, as "name|command" (run with bash -c; $changed has the files).
 stack=(
   "build|npm run -s build"
+  "dependency-audit|npm audit"
 )
 # --- The same in every project (drop the ones the project did not take).
 common=(
