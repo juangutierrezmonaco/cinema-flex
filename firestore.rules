@@ -85,6 +85,9 @@ service cloud.firestore {
       let seats = order.funcion.seatsNumbers;
       return order.funcion.salaId == screening.salaId
         && order.funcion.horario == screening.horario
+        && order.funcion.sala == screening.sala
+        && order.funcion.tipo == screening.tipo
+        && order.funcion.lenguaje == screening.lenguaje
         && screening.horario > request.time
         && sala.asientos.hasAll(seats)
         && !screening.asientosOcupados.hasAny(seats)

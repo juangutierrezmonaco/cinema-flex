@@ -6,8 +6,9 @@ import UserTicket from './UserTicket';
 import Loader from '../Loader/Loader'
 
 const UserTickets = () => {
-    const { user } = useUser();
+    const { user, authError } = useUser();
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
 
     const [userTickets, setUserTickets] = useState([]);
     const getUserTickets = () => {
@@ -44,12 +45,19 @@ const UserTickets = () => {
                     setUserTickets(res);
                     setLoading(false);
                 })
-                .catch(err => console.log(err));
+                .catch(err => {
+                    console.log(err);
+                    setLoadError(true);
+                });
         }
     }, [user])
 
     // En caso de que se harcodee la ruta de usuario en el navegador, no se rompe la página
     const { isLogged } = useUser();
+
+    if (authError || loadError) {
+        return <h1 className='text-center text-2xl'>No pudimos cargar tus tickets. Recargá la página.</h1>;
+    }
 
     return (
         <div>

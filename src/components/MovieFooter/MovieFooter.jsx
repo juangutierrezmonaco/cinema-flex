@@ -27,7 +27,11 @@ const MovieFooter = ({ initial = 1, onAdd, submitText, movieId, selectedScreenin
                         console.log('Sin resultados');
                         resolve([]);
                     } else {
-                        const resp = res.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        // Only the ones that have not started: the rules reject a purchase for
+                        // a screening that already began.
+                        const now = new Date();
+                        const resp = res.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                            .filter(s => s.horario.toDate() > now);
                         resolve(resp);
                     }
                 })

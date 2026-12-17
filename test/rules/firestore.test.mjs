@@ -149,6 +149,15 @@ describe('a purchase', () => {
         await assertFails(purchase(asUser(), { change: { fechaDeEmision: Timestamp.fromDate(new Date('2020-01-01')) } }));
     });
 
+    it('fails when its copy of the screening differs', async () => {
+        const db = asUser();
+        const screening = await readAsAdmin('screenings', FUTURE);
+        await assertFails(purchase(db, { change: { funcion: {
+            funcionId: FUTURE, salaId: screening.salaId, sala: screening.sala, tipo: '3D',
+            lenguaje: screening.lenguaje, horario: screening.horario, seatsNumbers: ['B1', 'B2'],
+        } } }));
+    });
+
     it('fails when the screening does not get the seats', async () => {
         await assertFails(purchase(asUser(), {
             screeningUpdate: { asientosOcupados: arrayUnion('B1'), asientosDisponibles: increment(-1), ultimoPedido: 'x' },
