@@ -31,7 +31,7 @@ How work is organized in this repo: issues, labels, branches and PRs, the checks
 
 | Required check | Workflow | Steps |
 |---|---|---|
-| `ci` | `ci` | `install`, `build`, `dependency-audit`, `scripts`, `shellcheck`, `gitleaks`, `actions-pinned`, `docs-check`, `markdown-lint`, `internal-links` |
+| `ci` | `ci` | `install`, `build`, `rules`, `dependency-audit`, `scripts`, `shellcheck`, `gitleaks`, `actions-pinned`, `docs-check`, `markdown-lint`, `internal-links` |
 
 A new check is a new step in the job; renaming the job updates the ruleset in the same PR. Locally, `scripts/check.sh` runs them, one line each.
 
@@ -41,6 +41,13 @@ A new check is a new step in the job; renaming the job updates the ruleset in th
 - There is no automated personal-data check (decided in #1): names and emails stay out of tracked files and commit messages by review.
 - `dependency-audit` fails on any known vulnerability in the dependencies (`npm audit`). Dependabot alerts and security updates are on, and `.github/dependabot.yml` moves the pinned Actions once a week.
 - Every third-party Action is pinned to a commit SHA (`scripts/actions-pinned.test.mjs`).
+
+## Firestore
+
+- `npm run test:rules` starts the Firestore emulator (Java 21), runs the rules tests and the seed script against it, and stops it. Every change to `firestore.rules` comes with its tests.
+- Rules and the index are published with the Firebase CLI, and the rooms and screenings are loaded by the seed script ([ADR 0005](adr/0005-firestore-data-and-rules-ship-from-the-repo.md)). Only the owner writes production:
+  - `npx firebase login` once, then `npx firebase deploy --only firestore --project <project id>`;
+  - `GOOGLE_APPLICATION_CREDENTIALS=<key file> npm run seed -- --production` (add `--dry-run` to see what it would change). The key comes from the password vault into a temporary file, and is deleted after.
 
 ## Deploy
 

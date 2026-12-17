@@ -20,6 +20,9 @@ function App() {
         <UserProvider>
             <CartProvider>
                 <BrowserRouter>
+                    <p className='bg-warning text-black text-center text-xs sm:text-sm py-1 px-4 font-albert'>
+                        Demo: no se cobra nada y tus entradas quedan guardadas en este navegador.
+                    </p>
                     <NavBar />
                     <MovieCarouselContainer />
 

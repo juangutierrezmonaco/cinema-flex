@@ -1,7 +1,9 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
+import { blockHasRow, seatId } from "../../data/rooms";
 
-const Cinema = ({ leftInitial, leftColumns, middleInitial, middleColumns, rightInitial, rightColumns, totalRows, maxSeats, selectedRef, ocupados }) => {
+const Cinema = ({ layout, maxSeats, selectedRef, ocupados }) => {
+    const { leftInitial, leftColumns, middleInitial, middleColumns, rightInitial, rightColumns, totalRows } = layout;
 
     // Si no se pasó un máximo, lo setteo igual a la cantidad de asientos
     const totalSeats = (totalRows - leftInitial) * leftColumns +
@@ -49,13 +51,6 @@ const Cinema = ({ leftInitial, leftColumns, middleInitial, middleColumns, rightI
         }
     };
 
-    function NumToChar(number) {
-        number = typeof number == 'string' ? parseInt(number) : number;
-        const code = 'A'.charCodeAt(0);
-
-        return String.fromCharCode(code + number);
-    }
-
     const ocupado = (seat) => {
         return ocupados.includes(seat) ? 'occupied' : '';
     }    
@@ -83,36 +78,18 @@ const Cinema = ({ leftInitial, leftColumns, middleInitial, middleColumns, rightI
 
                 {[...Array(totalRows)].map((_, i) => (
                     <div className="flex gap-2 xxs:gap-5" key={i}>
-
-                        {/* Left side */}
-                        <div className="cartCinema-container_seatsRow">
-                            {[...Array(leftColumns)].map((_, j) => (
-                                <div className={((j < leftColumns) && (leftInitial <= i)) ?
-                                    `seat ${ocupado(`${NumToChar(i)}${j + 1}`)}` : 'seat invisible'} key={j} title={`${NumToChar(i)}${j + 1}`}>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Middle side */}
-                        <div className="cartCinema-container_seatsRow">
-                            {[...Array(middleColumns)].map((_, j) => (
-                                <div className={(j < middleColumns && middleInitial <= i) ?
-                                    `seat ${ocupado(`${NumToChar(i)}${j + leftColumns + 1}`)}` : 'seat invisible'} key={j} title={`${NumToChar(i)}${j + leftColumns + 1}`}>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Right side */}
-                        <div className="cartCinema-container_seatsRow">
-                            {[...Array(rightColumns)].map((_, j) => (
-                                <div className={(j < rightColumns && rightInitial <= i) ?
-                                    `seat ${ocupado(`${NumToChar(i)}${j + middleColumns + rightColumns + 1}`)}` : 'seat invisible'} key={j} title={`${NumToChar(i)}${j + middleColumns + rightColumns + 1}`}>
-                                </div>
-                            ))}
-                        </div>
-
+                        {['left', 'middle', 'right'].map(block => (
+                            <div className="cartCinema-container_seatsRow" key={block}>
+                                {[...Array(layout[`${block}Columns`])].map((_, j) => {
+                                    const id = seatId(layout, i, block, j);
+                                    return (
+                                        <div className={blockHasRow(layout, i, block) ? `seat ${ocupado(id)}` : 'seat invisible'} key={j} title={id}>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ))}
                     </div>
-
                 ))}
             </div>
 

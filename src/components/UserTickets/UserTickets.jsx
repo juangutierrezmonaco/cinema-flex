@@ -13,10 +13,12 @@ const UserTickets = () => {
     const getUserTickets = () => {
         return new Promise((resolve, reject) => {
             const db = getFirestore();
+            // Only this visitor's orders, newest first: the rules allow nothing else, and the
+            // query needs the index in firestore.indexes.json.
             const q = query(
                 collection(db, "orders"),
-                orderBy("fechaDeEmision", "desc"),
-                where('userId', '==', user.id)
+                where('userId', '==', user.id),
+                orderBy("fechaDeEmision", "desc")
             );
 
             getDocs(q)
@@ -71,7 +73,7 @@ const UserTickets = () => {
                     }
                 </div>
                 :
-                <h1 className='text-center text-2xl'>Debe estar loggeado para poder ver sus tickets</h1>
+                <Loader />
             }
         </div>
     )

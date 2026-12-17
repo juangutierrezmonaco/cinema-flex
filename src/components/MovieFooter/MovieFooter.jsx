@@ -6,6 +6,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { collection, getDocs, getFirestore, orderBy, query } from 'firebase/firestore';
 import Swal from 'sweetalert2'
 import { useUser } from '../../context/UserContext';
+import { useRooms } from '../../hooks/useRooms';
+import { MAX_TICKETS } from '../../data/rooms';
 
 const MovieFooter = ({ initial = 1, onAdd, submitText, movieId, selectedScreeningId }) => {
 
@@ -52,6 +54,9 @@ const MovieFooter = ({ initial = 1, onAdd, submitText, movieId, selectedScreenin
     /* ID único de la función que seleccionamos */
     const [screeningId, setScreeningId] = useState(selectedScreeningId);
 
+    /* Las salas, con el precio de cada una */
+    const rooms = useRooms();
+
     /* Hace la consulta de cantidad disponible para esa función */
     const [disponibles, setDisponibles] = useState(0);
 
@@ -63,24 +68,29 @@ const MovieFooter = ({ initial = 1, onAdd, submitText, movieId, selectedScreenin
 
             // Set de precio
             const funcion = screenings.find(s => s.id == screeningId);
-            funcion && setPrecio(howMuch(funcion.sala));
+            funcion && setPrecio(rooms[funcion.salaId]?.precio ?? 0);
         } else {
             setDisponibles(0)
             setPrecio(0);
         }
 
-    }, [screenings, screeningId])
+    }, [screenings, screeningId, rooms])
 
     /* Si estoy en el cart no tengo que contar cuántas funciones tengo en el cart para el stock, pero si estoy afuera del cart sí */
     const imInCart = useLocation().pathname == '/tickets';
 
     /* MovieCount */
-    const { howMany, howMuch } = useCart();
+    const { howMany } = useCart();
     const [count, setCount] = useState(initial);
 
     const increaseCount = () => {
         const sizeInCart = imInCart ? 0 : howMany(movieId + screeningId);
-        if (parseInt(count) + sizeInCart < disponibles) {
+        if (parseInt(count) + sizeInCart >= MAX_TICKETS) {
+            Toast.fire({
+                icon: 'error',
+                title: `Podés comprar hasta ${MAX_TICKETS} entradas por función.`
+            })
+        } else if (parseInt(count) + sizeInCart < disponibles) {
             setCount(parseInt(count) + 1);
         } else {
             const Toast = Swal.mixin({
@@ -120,28 +130,25 @@ const MovieFooter = ({ initial = 1, onAdd, submitText, movieId, selectedScreenin
         }
     })
 
-    const { userWidgetRef, isLogged } = useUser();
+    const { isLogged } = useUser();
 
     const submitTickets = () => {
         const sizeInCart = imInCart ? 0 : howMany(movieId + screeningId);
 
-        if (parseInt(count) + sizeInCart <= disponibles) {
+        if (parseInt(count) + sizeInCart > MAX_TICKETS) {
+            Toast.fire({
+                icon: 'error',
+                title: `Podés comprar hasta ${MAX_TICKETS} entradas por función.`
+            })
+        } else if (parseInt(count) + sizeInCart <= disponibles) {
             if (imInCart && !isLogged) {
-
-                userWidgetRef.current && userWidgetRef.current.parentElement.classList.add('shake-horizontal');
-                userWidgetRef.current && userWidgetRef.current.classList.add('bg-white', 'text-black');
-                setTimeout(() => {
-                    userWidgetRef.current && userWidgetRef.current.parentElement.classList.remove('shake-horizontal');
-                    userWidgetRef.current && userWidgetRef.current.classList.remove('bg-white', 'text-black');
-                }, 500);
-
                 Toast.fire({
                     icon: 'error',
-                    title: 'Tenes que contar con una sesión activa para comprar las entradas.'
+                    title: 'No se pudo iniciar la sesión de la demo. Recargá la página.'
                 })
             } else {
                 const funcion = screenings.find(s => s.id == screeningId);
-                onAdd({ ...funcion, horario: funcion.horario.toDate() }, parseInt(count), precioTotal);
+                onAdd({ ...funcion, horario: funcion.horario.toDate(), horarioTimestamp: funcion.horario }, parseInt(count), precioTotal);
                 !imInCart && setCount(1);
 
                 // Esto cambia el estado del botón de agregar al carrito, pero si estoy en el carrito no lo cambio.
