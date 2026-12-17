@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import Card from 'react-credit-cards';
-import 'react-credit-cards/es/styles-compiled.css';
-import { v4 as uuidv4 } from 'uuid';
+import Card from 'react-credit-cards-2';
+import 'react-credit-cards-2/dist/es/styles-compiled.css';
 
 import {
     formatCreditCardNumber,
@@ -70,7 +69,7 @@ const CreditCard = ({ onSubmit, children }) => {
 
             setTimeout(() => {
 
-                const id = uuidv4();
+                const id = crypto.randomUUID();
                 onSubmit({ paymentStatus: 'success', paymentId: id });
 
                 setFormData(state);

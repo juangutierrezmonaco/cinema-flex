@@ -36,15 +36,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # From the lock: what CI builds is what Vercel builds (.npmrc accepts the old peer ranges of
-      # the 2022 dependencies until #2). The app's steps wait for install, so a failed install is
-      # reported once and not as every check.
+      # From the lock: what CI builds is what Vercel builds. The app's steps wait for install, so a
+      # failed install is reported once and not as every check.
       - name: install
         id: install
         run: npm ci --no-audit --no-fund
       - name: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run -s build
+      # Known vulnerabilities in any dependency, read from the lock: none are allowed.
+      - name: dependency-audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit
 
       - name: scripts
         if: ${{ !cancelled() }}

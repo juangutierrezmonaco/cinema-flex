@@ -1,9 +1,28 @@
 import { addDoc, collection, doc, getDoc, getFirestore, updateDoc } from "firebase/firestore";
-import React, { useContext, useState } from "react";
-import { useStateWithCallbackLazy } from 'use-state-with-callback';
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useUser } from "./UserContext";
 
 const PurchaseContext = React.createContext([]);
+
+// Like useState, but its setter takes a callback that gets the new state once it is rendered:
+// setState(update, callback). It replaces use-state-with-callback, abandoned since 2022.
+const useStateWithCallback = (initialValue) => {
+    const [state, setState] = useState(initialValue);
+    const callbackRef = useRef(null);
+
+    useEffect(() => {
+        const callback = callbackRef.current;
+        callbackRef.current = null;
+        callback && callback(state);
+    }, [state]);
+
+    const setStateWithCallback = useCallback((update, callback) => {
+        callbackRef.current = callback || null;
+        setState(update);
+    }, []);
+
+    return [state, setStateWithCallback];
+};
 
 const usePurchase = () => {
     return useContext(PurchaseContext);
@@ -23,7 +42,7 @@ const PurchaseProvider = ({ children }) => {
         userId: ''
     }
 
-    const [order, setOrder] = useStateWithCallbackLazy(defaultValue);
+    const [order, setOrder] = useStateWithCallback(defaultValue);
 
     const setScreeningData = (screening, movie, cantidad, precio, callback) => {
         setOrder(prevState => ({ ...prevState, screening, movie, cantidad, precio }), callback)
