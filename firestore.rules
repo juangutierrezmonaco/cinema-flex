@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// The rules of the demo (docs/data-model.md). Visitors sign in anonymously; a purchase is one batch
+// that creates an order and takes its seats in the screening, and each side checks the other
+// (docs/adr/0004-a-purchase-is-one-batch-checked-by-the-rules.md). Everything not allowed here is
+// denied. Every rule has its emulator tests in test/rules/.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function docPath(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+
+    // Rooms: price, layout and valid seats. Written only by the seed script (admin).
+    match /salas/{salaId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Screenings: anyone reads them; the browser can only take seats, together with the order.
+    match /screenings/{screeningId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if signedIn() && takesSeatsForNewOrder(screeningId);
+    }
+
+    // Only the seats fields change, the order named in ultimoPedido is created in this same
+    // batch, and the screening gains exactly that order's seats.
+    function takesSeatsForNewOrder(screeningId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let orderId = after.ultimoPedido;
+      return after.diff(before).affectedKeys().hasOnly(['asientosOcupados', 'asientosDisponibles', 'ultimoPedido'])
+        && orderId is string
+        && !exists(docPath('orders', orderId))
+        && existsAfter(docPath('orders', orderId))
+        && addsOrderSeats(before, after, getAfter(docPath('orders', orderId)).data, screeningId);
+    }
+
+    function addsOrderSeats(before, after, order, screeningId) {
+      let seats = order.funcion.seatsNumbers;
+      return order.funcion.funcionId == screeningId
+        && after.asientosOcupados.hasAll(before.asientosOcupados)
+        && after.asientosOcupados.hasAll(seats)
+        && after.asientosOcupados.size() == before.asientosOcupados.size() + seats.size()
+        && after.asientosDisponibles == before.asientosDisponibles - seats.size();
+    }
+
+    // Orders: each visitor creates and reads only their own; nobody edits or deletes them.
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && validOrder(orderId, request.resource.data);
+      allow update, delete: if false;
+    }
+
+    function validOrder(orderId, order) {
+      return order.keys().hasOnly(['userId', 'funcion', 'movie', 'cantidad', 'precio', 'paymentId', 'codigoParaRetirar', 'fechaDeEmision'])
+        && order.keys().hasAll(['userId', 'funcion', 'movie', 'cantidad', 'precio', 'paymentId', 'codigoParaRetirar', 'fechaDeEmision'])
+        && order.userId == request.auth.uid
+        && order.movie is map
+        && order.paymentId is string
+        && order.codigoParaRetirar is string
+        && order.fechaDeEmision == request.time
+        && order.cantidad is int
+        && order.cantidad >= 1
+        && order.cantidad <= 10
+        && order.funcion is map
+        && order.funcion.keys().hasOnly(['funcionId', 'salaId', 'sala', 'tipo', 'lenguaje', 'horario', 'seatsNumbers'])
+        && order.funcion.funcionId is string
+        && order.funcion.seatsNumbers is list
+        && order.funcion.seatsNumbers.size() == order.cantidad
+        && order.funcion.seatsNumbers.toSet().size() == order.cantidad
+        && matchesScreening(orderId, order, order.funcion.funcionId);
+    }
+
+    // The order against its screening (before and after the batch) and the screening's room.
+    function matchesScreening(orderId, order, screeningId) {
+      let screening = get(docPath('screenings', screeningId)).data;
+      let after = getAfter(docPath('screenings', screeningId)).data;
+      let sala = get(docPath('salas', screening.salaId)).data;
+      let seats = order.funcion.seatsNumbers;
+      return order.funcion.salaId == screening.salaId
+        && order.funcion.horario == screening.horario
+        && order.funcion.sala == screening.sala
+        && order.funcion.tipo == screening.tipo
+        && order.funcion.lenguaje == screening.lenguaje
+        && screening.horario > request.time
+        && sala.asientos.hasAll(seats)
+        && !screening.asientosOcupados.hasAny(seats)
+        && after.asientosOcupados.hasAll(seats)
+        && after.ultimoPedido == orderId
+        && order.precio == order.cantidad * sala.precio;
+    }
+  }
+}

@@ -1,5 +1,4 @@
-import React, { useContext, useRef, useState, useEffect } from "react";
-import { useUser } from './UserContext'
+import React, { useContext, useRef, useState } from "react";
 
 const CartContext = React.createContext([]);
 
@@ -9,38 +8,13 @@ const useCart = () => {
 
 const CartProvider = ({ defaultValue = [], children }) => {
 
-    const [cart, setCart] = useState(JSON.parse(localStorage.getItem('cart')) || defaultValue);       
-    const { user, isLogged, modifyUserCart } = useUser();
+    // The cart lives only in this browser.
+    const [cart, setCart] = useState(JSON.parse(localStorage.getItem('cart')) || defaultValue);
 
     const updateLocalStorageAndDB = (newState) => {
-        // Cart in usersDB
-        isLogged && modifyUserCart(newState);
-
-        // Local Storage
-        localStorage.removeItem('cart');
         localStorage.setItem('cart', JSON.stringify(newState));
     }
 
-    useEffect(() => {
-        // Si se loggea le tengo que agregar el cart que ya estaba
-        if (isLogged && user.id) {
-            const userCart = user.cart;
-            cart.map(( ticket ) => {
-                // Busco en el usuario si tiene en su cart el ticket
-                const userTicketIndex = userCart.findIndex(t => t.ticketId == ticket.ticketId);
-
-                // Si existe, lo actualizo (lo piso) y sino lo agrego.
-                if ( userTicketIndex != -1 ) {
-                    userCart[userTicketIndex] = ticket;
-                } else {
-                    userCart.push(ticket);
-                }
-            })
-            setCart(userCart);
-            updateLocalStorageAndDB(userCart);
-        }
-    }, [isLogged])
-    
 
     const addTicket = (movie, screeningId, quantity) => {
         const ticketId = movie.id + screeningId;
@@ -111,21 +85,6 @@ const CartProvider = ({ defaultValue = [], children }) => {
         return cart.length == 0;
     }
 
-    const howMuch = (sala) => {
-        // Devuelve el precio acorde a esa función
-
-        switch (true) {
-            case sala.includes('SALA 1'):
-                return 800;
-            case sala.includes('SALA 2'):
-                return 800;
-            case sala.includes('SALA 3'):
-                return 1000;
-            default:
-                return undefined;
-        }
-    }
-
     const cartWidgetRef = useRef();
 
     const context = {
@@ -139,7 +98,6 @@ const CartProvider = ({ defaultValue = [], children }) => {
         isInCart,
         getTotal,
         isEmpty,
-        howMuch,
         cartWidgetRef
     };
 

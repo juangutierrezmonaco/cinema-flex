@@ -95,24 +95,38 @@ const Ticket = ({ movie, initialScreeningId, initialQuantity, removeTicket, modi
                 setOpenCreditCard(false);
                 setOpenCinema(false);
                 setIsActive(false);
-                submitOrder(currentOrder);
-                clearTicket();
 
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Cobrado correctamente!',
-                    text: "Puede ir a ver sus tickets!",
-                    showCancelButton: true,
-                    confirmButtonText: 'Ir a mis tickets!',
-                    cancelButtonText: "Quedarme aquí",
-                    buttonsStyling: false,
-                    customClass: {
-                        confirmButton: 'btn btn-primary mx-3 mt-3',
-                        cancelButton: 'btn btn-warning mx-3 mt-3'
-                    }
-                }).then(({ isConfirmed }) => {
-                    isConfirmed && toMyTickets();
-                })
+                submitOrder(currentOrder)
+                    .then(() => {
+                        clearTicket();
+                        return Swal.fire({
+                            icon: 'success',
+                            title: 'Cobrado correctamente!',
+                            text: "Puede ir a ver sus tickets!",
+                            showCancelButton: true,
+                            confirmButtonText: 'Ir a mis tickets!',
+                            cancelButtonText: "Quedarme aquí",
+                            buttonsStyling: false,
+                            customClass: {
+                                confirmButton: 'btn btn-primary mx-3 mt-3',
+                                cancelButton: 'btn btn-warning mx-3 mt-3'
+                            }
+                        }).then(({ isConfirmed }) => {
+                            isConfirmed && toMyTickets();
+                        });
+                    })
+                    .catch(error => {
+                        // The rules reject the whole batch: most likely someone took those seats
+                        // a moment before. Nothing was written.
+                        console.log(error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'No pudimos completar la compra',
+                            text: 'Puede que alguien haya elegido esas butacas recién. Probá con otras.',
+                            buttonsStyling: false,
+                            customClass: { confirmButton: 'btn btn-primary' }
+                        });
+                    });
             }
 
             setPaymentId(paymentId, callbackPayment);

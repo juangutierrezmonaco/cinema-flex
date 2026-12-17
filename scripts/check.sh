@@ -4,7 +4,7 @@
 #
 #   scripts/check.sh          the checks below
 #
-# No app tests yet: the Firestore rules tests arrive with #3, and with them --all (the full suite).
+# The rules tests run in the Firestore emulator, which needs Java 25.
 set -uo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
@@ -29,6 +29,7 @@ export changed
 stack=(
   "build|npm run -s build"
   "dependency-audit|npm audit"
+  "rules|npm run -s test:rules"
 )
 # --- The same in every project (drop the ones the project did not take).
 common=(

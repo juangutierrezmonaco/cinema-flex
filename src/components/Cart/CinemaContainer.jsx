@@ -2,48 +2,15 @@ import { useRef } from "react"
 import Cinema from "./Cinema"
 import Swal from "sweetalert2";
 import { usePurchase } from "../../context/PurchaseContext";
+import { useRooms } from "../../hooks/useRooms";
 
 const CinemaContainer = ({  continuar, cancelar }) => {
     const { order } = usePurchase();
     const { screening, movie, cantidad } = order;
 
-    const cinemaSeatsParams1 = {
-        leftInitial: 0, leftColumns: 4,
-        middleInitial: 4, middleColumns: 12,
-        rightInitial: 0, rightColumns: 4,
-        totalRows: 20
-    }
-
-    const cinemaSeatsParams2 = {
-        leftInitial: 6, leftColumns: 3,
-        middleInitial: 0, middleColumns: 10,
-        rightInitial: 6, rightColumns: 3,
-        totalRows: 22
-    }
-
-    const cinemaSeatsParams3 = {
-        leftInitial: 4, leftColumns: 2,
-        middleInitial: 0, middleColumns: 8,
-        rightInitial: 4, rightColumns: 2,
-        totalRows: 20
-    }
-
-    let cinemaSeatsParams = {};
-    const sala = screening && screening.sala;
-    switch (sala) {
-        case 'SALA 1':
-            cinemaSeatsParams = cinemaSeatsParams1;
-            break;
-        case 'SALA 2':
-            cinemaSeatsParams = cinemaSeatsParams2;
-            break;
-        case 'SALA 3':
-            cinemaSeatsParams = cinemaSeatsParams3;
-            break;
-
-        default:
-            break;
-    }
+    // The room's layout comes from its document (docs/adr/0003-each-room-is-a-document.md).
+    const rooms = useRooms();
+    const layout = screening && rooms[screening.salaId]?.layout;
 
     const selectedRef = useRef();
 
@@ -82,7 +49,7 @@ const CinemaContainer = ({  continuar, cancelar }) => {
                 <span>Cantidad: {cantidad}</span>
             </div>
 
-            <Cinema {...cinemaSeatsParams} maxSeats={cantidad} selectedRef={selectedRef} ocupados={screening.asientosOcupados}/>
+            {layout && <Cinema layout={layout} maxSeats={cantidad} selectedRef={selectedRef} ocupados={screening.asientosOcupados}/>}
 
             <div className="absolute right-5 bottom-5 flex gap-5">
                 <button className="btn btn-success btn-sm xs:btn-md" onClick={submitSeats}>Continuar</button>

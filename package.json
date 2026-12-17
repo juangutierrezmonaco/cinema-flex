@@ -10,11 +10,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sass": "sass ./src/sass/main.scss ./src/App.min.css -w --no-source-map -s compressed"
+    "sass": "sass ./src/sass/main.scss ./src/App.min.css -w --no-source-map -s compressed",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cinema-flex \"node --test --test-concurrency=1 'test/rules/*.test.mjs'\"",
+    "seed": "node scripts/seed-firestore.mjs"
   },
   "dependencies": {
     "daisyui": "^2.52.0",
     "firebase": "^13.5.0",
+    "payment": "^2.4.7",
     "react": "^19.3.1",
     "react-barcode": "^1.6.1",
     "react-credit-cards-2": "^1.2.0",
@@ -25,13 +28,24 @@
     "sweetalert2": "^11.26.26"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/forms": "^0.5.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.7.1",
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^16.0.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.19",
     "vite": "^8.4.2"
+  },
+  "overrides": {
+    "archiver-utils": {
+      "glob": "^14.0.6"
+    },
+    "exegesis": {
+      "glob": "^14.0.6"
+    }
   }
 }

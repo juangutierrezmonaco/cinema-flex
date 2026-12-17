@@ -6,7 +6,8 @@ import {
     formatCreditCardNumber,
     formatName,
     formatCVC,
-    createData
+    createData,
+    isValidCardNumber
 } from './CreditCardUtils';
 
 const CreditCard = ({ onSubmit, children }) => {
@@ -24,12 +25,6 @@ const CreditCard = ({ onSubmit, children }) => {
     });
 
     const formRef = useRef();
-
-    const handleCallback = ({ issuer }, isValid) => {
-        if (isValid) {
-            setState(prevState => ({ ...prevState, issuer: issuer }));
-        }
-    };
 
     const handleInputFocus = ({ target }) => {
         setState(prevState => ({ ...prevState, focused: target.name }));
@@ -53,9 +48,7 @@ const CreditCard = ({ onSubmit, children }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const { issuer } = state;
-
-        if (issuer) {
+        if (isValidCardNumber(state.number)) {
             const submitButton = e.nativeEvent.submitter;
             submitButton.innerText = 'Verificando pago';
             submitButton.classList.remove('btn-primary');
@@ -123,7 +116,6 @@ const CreditCard = ({ onSubmit, children }) => {
                     focused={focused}
                     name={name}
                     number={number}
-                    callback={handleCallback}
                 />
             </div>
 

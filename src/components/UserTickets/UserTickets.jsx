@@ -6,17 +6,20 @@ import UserTicket from './UserTicket';
 import Loader from '../Loader/Loader'
 
 const UserTickets = () => {
-    const { user } = useUser();
+    const { user, authError } = useUser();
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
 
     const [userTickets, setUserTickets] = useState([]);
     const getUserTickets = () => {
         return new Promise((resolve, reject) => {
             const db = getFirestore();
+            // Only this visitor's orders, newest first: the rules allow nothing else, and the
+            // query needs the index in firestore.indexes.json.
             const q = query(
                 collection(db, "orders"),
-                orderBy("fechaDeEmision", "desc"),
-                where('userId', '==', user.id)
+                where('userId', '==', user.id),
+                orderBy("fechaDeEmision", "desc")
             );
 
             getDocs(q)
@@ -42,12 +45,19 @@ const UserTickets = () => {
                     setUserTickets(res);
                     setLoading(false);
                 })
-                .catch(err => console.log(err));
+                .catch(err => {
+                    console.log(err);
+                    setLoadError(true);
+                });
         }
     }, [user])
 
     // En caso de que se harcodee la ruta de usuario en el navegador, no se rompe la página
     const { isLogged } = useUser();
+
+    if (authError || loadError) {
+        return <h1 className='text-center text-2xl'>No pudimos cargar tus tickets. Recargá la página.</h1>;
+    }
 
     return (
         <div>
@@ -71,7 +81,7 @@ const UserTickets = () => {
                     }
                 </div>
                 :
-                <h1 className='text-center text-2xl'>Debe estar loggeado para poder ver sus tickets</h1>
+                <Loader />
             }
         </div>
     )

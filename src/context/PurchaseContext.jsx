@@ -1,6 +1,5 @@
-import { addDoc, collection, doc, getDoc, getFirestore, updateDoc } from "firebase/firestore";
+import { arrayUnion, collection, doc, getFirestore, increment, serverTimestamp, writeBatch } from "firebase/firestore";
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useUser } from "./UserContext";
 
 const PurchaseContext = React.createContext([]);
 
@@ -60,79 +59,49 @@ const PurchaseProvider = ({ children }) => {
         setOrder(prevState => ({ ...prevState, userId: userId }))
     }
 
-    const setOrderId = (orderId) => {
-        setOrder(prevState => ({ ...prevState, orderId: orderId }));
-    }
-
-    const updateScreening = (screeningId, seatsNumbers) => {
-        const db = getFirestore();
-        const screeningDoc = doc(db, 'screenings', screeningId);
-
-        getDoc(screeningDoc)
-            .then((res) => {
-                // En este punto recupero los asientos que hay en ese instante para estar seguro que hay lugar
-                const { asientosDisponibles, asientosOcupados } = res.data();
-                const nuevosDisponibles = asientosDisponibles - seatsNumbers.length;
-
-                const nuevosOcupados = asientosOcupados ? asientosOcupados.concat(seatsNumbers) : seatsNumbers;
-
-                updateDoc(screeningDoc, {
-                    asientosDisponibles: nuevosDisponibles,
-                    asientosOcupados: nuevosOcupados
-                });
-            })
-            .catch(error => console.log(error));
-
-    }
-
-    const { addOrder } = useUser()
-
-    const uploadOrder = (newOrder) => {
-        const db = getFirestore();
-        const orderCollection = collection(db, 'orders');
-        addDoc(orderCollection, newOrder)
-            .then(({ id }) => {
-                // Settteo el orderId y la agrego al usuario
-                setOrderId(id);
-                addOrder(id);
-            })
-            .catch(error => console.log(error));
-    }
-
+    // A purchase is one batch: the order, and its seats taken in the screening. The rules check each
+    // side against the other (docs/adr/0004-a-purchase-is-one-batch-checked-by-the-rules.md), so it
+    // either all lands or nothing does. Returns the batch's promise.
     const submitOrder = (currentOrder) => {
         const { movie, screening, seatsNumbers, precio, paymentId, userId } = currentOrder;
-        const { sala, tipo, lenguaje, horario, id: funcionId } = screening;
+        const { salaId, sala, tipo, lenguaje, horarioTimestamp, id: funcionId } = screening;
         const { title, id: movieId, poster_path, backdrop_path } = movie;
 
         // Código que se genera para retirar las entradas
         /**
-         * FORMATO: 
+         * FORMATO:
          *          - 2 primeros dígitos del ID de la película
          *          - 2 últimos dígitos del ID de la función
          *          - 2 últimos dígitos del ID del pago
-         *          - 2 primeros dígitos del ID del usuario   
+         *          - 2 primeros dígitos del ID del usuario
          */
         let codigoParaRetirar = String(movieId).slice(0, 2) + funcionId.slice(-2) + paymentId.slice(-2) + userId.slice(0, 2);
         codigoParaRetirar = codigoParaRetirar.toUpperCase();
 
+        const db = getFirestore();
+        const orderRef = doc(collection(db, 'orders'));
         const orderToSend = {
-            funcion: { sala, tipo, lenguaje, horario, seatsNumbers, funcionId },
-            movie: { title, movieId, poster_path, backdrop_path },
-            precio: precio,
-            paymentId: paymentId,
-            userId: userId,
+            userId,
+            funcion: { funcionId, salaId, sala, tipo, lenguaje, horario: horarioTimestamp, seatsNumbers },
+            movie: { title, movieId, poster_path: poster_path ?? '', backdrop_path: backdrop_path ?? '' },
+            cantidad: seatsNumbers.length,
+            precio,
+            paymentId,
             codigoParaRetirar,
-            fechaDeEmision: new Date()
-        }
+            fechaDeEmision: serverTimestamp()
+        };
 
-        // mandar order a db
-        uploadOrder(orderToSend);
-
-        // Modifico la función de cine en la DB
-        updateScreening(funcionId, seatsNumbers);
+        const batch = writeBatch(db);
+        batch.set(orderRef, orderToSend);
+        batch.update(doc(db, 'screenings', funcionId), {
+            asientosOcupados: arrayUnion(...seatsNumbers),
+            asientosDisponibles: increment(-seatsNumbers.length),
+            ultimoPedido: orderRef.id
+        });
 
         // Una vez que ya hice todo lo necesario con la order la vuelvo a su estado original
         setOrder(defaultValue);
+        return batch.commit();
     }
 
     const context = {
