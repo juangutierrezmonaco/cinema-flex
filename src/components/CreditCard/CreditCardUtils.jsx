@@ -132,9 +132,8 @@ const createData = ( ) => {
     return cards[randomNumber];
 }
 
-// A number that passes the card checksum (Luhn) and belongs to a known card brand. The card
-// drawing's own callback skips the last keystroke when the number is already spaced like the
-// drawing, so the form checks it here.
-const isValidCardNumber = (value) => Payment.fns.validateCardNumber(value);
+// It is a demo and nothing is charged: any complete number goes, invented ones included (13 to 19
+// digits, the lengths cards use). The drawing still shows the brand when it recognizes one.
+const isValidCardNumber = (value = '') => /^\d{13,19}$/.test(clearNumber(value));
 
 export { formatCreditCardNumber, formatName, formatCVC, createData, isValidCardNumber };
